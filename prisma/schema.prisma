@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id            String    @id @default(cuid())
+  name          String
+  ownerName     String    @default("Operator")
+  retentionDays Int       @default(365)
+  plan          String    @default("internal")
+  tokenCap      Int       @default(2000000)
+  tokensUsed    Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  contexts      Context[]
+  runs          Run[]
+  drafts        Draft[]
+  leads         Lead[]
+  stageEvents   StageEvent[]
+  postStats     PostStat[]
+}
+
+model Context {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  version     Int
+  content     String
+  editedBy    String    @default("operator")
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, version])
+  @@index([workspaceId])
+}
+
+model Run {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  skillId        String
+  skillNumber    Int
+  skillName      String
+  contextVersion Int
+  inputsJson     String
+  output         String
+  model          String
+  inputTokens    Int       @default(0)
+  outputTokens   Int       @default(0)
+  userName       String    @default("operator")
+  createdAt      DateTime  @default(now())
+  drafts         Draft[]
+
+  @@index([workspaceId, createdAt])
+  @@index([skillId])
+}
+
+model Draft {
+  id          String     @id @default(cuid())
+  workspaceId String
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  runId       String
+  run         Run        @relation(fields: [runId], references: [id], onDelete: Cascade)
+  title       String
+  text        String
+  status      String     @default("Draft") // Draft | Approved | Used
+  approver    String?
+  approvedAt  DateTime?
+  usedAt      DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([workspaceId, status])
+}
+
+model Lead {
+  id          String       @id @default(cuid())
+  workspaceId String
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name        String
+  company     String?
+  title       String?
+  source      String       @default("manual")
+  fitScore    Int?
+  stage       String       @default("new") // new | contacted | qualified | booked | won | lost
+  owner       String       @default("operator")
+  nextStep    String?
+  consentNote String?
+  notes       String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  stageEvents StageEvent[]
+
+  @@index([workspaceId, stage])
+}
+
+model StageEvent {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  leadId      String
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fromStage   String
+  toStage     String
+  note        String?
+  createdAt   DateTime  @default(now())
+
+  @@index([workspaceId, createdAt])
+}
+
+model PostStat {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  postId       String
+  date         DateTime
+  topic        String?
+  impressions  Int       @default(0)
+  reactions    Int       @default(0)
+  comments     Int       @default(0)
+  leadsAttributed Int    @default(0)
+  createdAt    DateTime  @default(now())
+
+  @@index([workspaceId, date])
+}
