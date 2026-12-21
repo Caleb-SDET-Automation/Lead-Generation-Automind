@@ -2,6 +2,8 @@
 
 Two ways to use Automind LeadDesk. They share the same skill files and context file.
 
+For day-to-day use of the live product, see the **[Complete user guide](./user-guide.md)**.
+
 ## A. Claude Projects (no code, fastest start)
 
 1. Create a new Project at claude.ai.
@@ -13,15 +15,24 @@ Two ways to use Automind LeadDesk. They share the same skill files and context f
 
 Tips: start a new chat per skill; re-upload the context after you change it; never paste secrets.
 
-## B. LeadDesk web app (adds history, approvals, lead log, report)
+## B. LeadDesk web app
 
-Requirements: Node.js 20+, npm.
+### Live (already hosted)
+
+1. Open https://automind-leaddesk.vercel.app and sign in with Vercel.
+2. Follow the [user guide](./user-guide.md) — Context → first-week skills → Drafts → Leads → Report.
+3. For real Claude output, ensure `ANTHROPIC_API_KEY` is set on the Vercel project.
+
+### Local development
+
+Requirements: Node.js 20+, npm, and PostgreSQL (Docker Compose or a Neon URL).
 
 ```bash
 npm install
 cp .env.example .env        # then edit .env
+npm run db:up               # optional: local Postgres via Docker
 npm run skills:generate     # only if the skills/ folders are empty
-npm run db:setup            # creates the SQLite DB and the default workspace
+npm run db:setup            # create tables + default workspace
 npm run test:skills         # checks Wave A skill files have required sections
 npm run dev                 # http://localhost:3000
 ```
@@ -30,12 +41,12 @@ npm run dev                 # http://localhost:3000
 
 | Variable | Notes |
 | --- | --- |
-| `DATABASE_URL` | Default `file:./dev.db` (SQLite). |
+| `DATABASE_URL` | Postgres connection string (local Docker or Neon). |
 | `ANTHROPIC_API_KEY` | Optional. Without a real key, runs return an offline mock so you can test the UI. |
 | `CLAUDE_MODEL` / `CLAUDE_MODEL_LIGHT` | Standard and light model ids. |
 | `WORKSPACE_NAME` | Name for the default workspace. |
 
-`.env` is git-ignored. Never commit keys.
+`.env` is git-ignored. Never commit keys. Hosting details: [`hosting.md`](./hosting.md).
 
 ### First session in the app
 

@@ -60,10 +60,15 @@ export async function runSkillAction(
     inputs[k] = redact ? redactEmailsAndPhones(v) : v;
   }
 
+  const providerId = formString(formData, "providerId") || undefined;
+  const modelId = formString(formData, "modelId") || undefined;
+
   try {
     const { run, draft } = await executeSkillRun({
       skillNumber: skill.number,
       inputs,
+      providerId,
+      modelId,
     });
     revalidatePath("/");
     revalidatePath("/drafts");

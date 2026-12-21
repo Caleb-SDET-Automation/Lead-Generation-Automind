@@ -7,6 +7,10 @@ import { Loading } from "@/components/Loading";
 import { Markdown } from "@/components/Markdown";
 import { SkillForm } from "@/components/SkillForm";
 import { StatusBadge } from "@/components/StatusBadge";
+import {
+  listProviderAvailability,
+  resolveDefaultProviderId,
+} from "@/lib/ai/keys";
 import prisma from "@/lib/db";
 import { formatTokens } from "@/lib/format";
 import { ensureDefaultWorkspace } from "@/lib/workspace";
@@ -53,7 +57,11 @@ async function SkillDetail({ params }: { params: Promise<{ number: string }> }) 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-labelledby="run-h">
           <h2 id="run-h" className="section-title mb-3">Run</h2>
-          <SkillForm skill={skill} />
+          <SkillForm
+            skill={skill}
+            providers={listProviderAvailability()}
+            defaultProviderId={resolveDefaultProviderId()}
+          />
         </section>
 
         <aside aria-labelledby="last-h">

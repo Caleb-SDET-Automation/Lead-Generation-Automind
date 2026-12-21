@@ -1,6 +1,6 @@
 import type { Draft, Run } from "@prisma/client";
 import { prisma } from "./db";
-import { runClaudeSkill } from "./claude";
+import { runSkillAi } from "./ai/run";
 import { loadSkillMarkdown } from "./skills";
 import { ensureDefaultWorkspace } from "./workspace";
 
@@ -20,12 +20,16 @@ export type ExecuteSkillRunArgs = {
   skillNumber: number;
   inputs: Record<string, string>;
   userName?: string;
+  providerId?: string;
+  modelId?: string;
 };
 
 export async function executeSkillRun({
   skillNumber,
   inputs,
   userName = "operator",
+  providerId,
+  modelId,
 }: ExecuteSkillRunArgs): Promise<{ run: Run; draft: Draft }> {
   const skill = loadSkillMarkdown(skillNumber);
   const workspace = await ensureDefaultWorkspace();
@@ -34,11 +38,13 @@ export async function executeSkillRun({
     throw new TokenCapError(workspace.tokensUsed, workspace.tokenCap);
   }
 
-  const result = await runClaudeSkill({
+  const result = await runSkillAi({
     skillMarkdown: skill.raw,
     contextMarkdown: workspace.context.content,
     inputs,
     modelTier: skill.meta.modelTier,
+    providerId,
+    modelId,
   });
 
   const used = result.inputTokens + result.outputTokens;
@@ -53,7 +59,7 @@ export async function executeSkillRun({
         contextVersion: workspace.context.version,
         inputsJson: JSON.stringify(inputs),
         output: result.text,
-        model: result.model,
+        model: `${result.provider}:${result.model}`,
         inputTokens: result.inputTokens,
         outputTokens: result.outputTokens,
         userName,

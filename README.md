@@ -85,6 +85,8 @@ src/lib/                     runner, claude, workspace, redact, leads helpers
 
 ## Docs
 
+- **[Complete user guide](docs/user-guide.md)** — how to use the live app day to day
 - [AI use policy](docs/ai-use-policy.md)
 - [Setup guide](docs/setup-guide.md)
 - [Claude Project instructions](docs/project-instructions.md)
+- [Hosting](docs/hosting.md)

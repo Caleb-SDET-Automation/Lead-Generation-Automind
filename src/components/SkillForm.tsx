@@ -5,11 +5,21 @@ import { useActionState } from "react";
 import { runSkillAction } from "@/app/actions/skills";
 import { formatTokens } from "@/lib/format";
 import type { RunSkillState } from "@/lib/action-types";
+import type { ProviderAvailability } from "@/lib/ai/keys";
 import type { SkillMeta } from "../../skills/catalog";
 import { Markdown } from "./Markdown";
+import { ModelPicker } from "./ModelPicker";
 import { SubmitButton } from "./SubmitButton";
 
-export function SkillForm({ skill }: { skill: SkillMeta }) {
+export function SkillForm({
+  skill,
+  providers,
+  defaultProviderId,
+}: {
+  skill: SkillMeta;
+  providers: ProviderAvailability[];
+  defaultProviderId: string;
+}) {
   const [state, action] = useActionState<RunSkillState, FormData>(
     runSkillAction,
     null,
@@ -20,6 +30,14 @@ export function SkillForm({ skill }: { skill: SkillMeta }) {
     <div className="space-y-6">
       <form action={action} className="space-y-4">
         <input type="hidden" name="skillNumber" value={skill.number} />
+
+        <ModelPicker
+          providers={providers}
+          defaultProviderId={defaultProviderId}
+          preferredTier={
+            skill.modelTier === "light" ? ["light", "standard"] : ["standard", "light"]
+          }
+        />
 
         {skill.formFields.map((f) => {
           const err = fieldErrors?.[f.name];
